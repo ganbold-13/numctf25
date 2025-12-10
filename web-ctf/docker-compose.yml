@@ -1,0 +1,30 @@
+version: '3.8'
+
+services:
+  # SSRF vulnerable service - exposed to users
+  url-preview:
+    build:
+      context: ./ssrf-app
+      dockerfile: Dockerfile
+    container_name: url-preview-service
+    ports:
+      - "8080:8080"
+    networks:
+      - internal-network
+    restart: unless-stopped
+
+  internal:
+    build:
+      context: ./internal-nextjs
+      dockerfile: Dockerfile
+    container_name: internal-nextjs
+    # No ports exposed - only accessible internally
+    networks:
+      - internal-network
+    restart: unless-stopped
+
+networks:
+  internal-network:
+    driver: bridge
+    internal: false  # Allows internet access for building, but no inbound from outside
+

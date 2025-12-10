@@ -1,0 +1,24 @@
+services:
+  icmp-challenge:
+    build: .
+    container_name: pwn1-icmp-challenge
+    cap_add:
+      - NET_RAW
+      - NET_ADMIN
+    sysctls:
+      - net.ipv4.icmp_echo_ignore_all=1
+    restart: unless-stopped
+    networks:
+      ctf_network:
+        ipv4_address: 192.168.1.101
+
+networks:
+  ctf_network:
+    driver: macvlan
+    driver_opts:
+      parent: ens37
+    ipam:
+      config:
+        - subnet: 192.168.1.0/24
+          gateway: 192.168.1.1
+          ip_range: 192.168.1.96/28

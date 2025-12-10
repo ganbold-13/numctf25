@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>URL Preview Service</title>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-primary: #0c0c0f;
+      --bg-secondary: #14141a;
+      --bg-tertiary: #1c1c24;
+      --accent: #7c3aed;
+      --accent-light: #a78bfa;
+      --accent-glow: rgba(124, 58, 237, 0.3);
+      --text-primary: #f4f4f5;
+      --text-secondary: #a1a1aa;
+      --text-muted: #71717a;
+      --border: #27272a;
+      --success: #22c55e;
+      --error: #ef4444;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Outfit', sans-serif;
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Animated background */
+    body::before {
+      content: '';
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: 
+        radial-gradient(ellipse 80% 50% at 50% -20%, var(--accent-glow), transparent),
+        radial-gradient(ellipse 60% 40% at 100% 100%, rgba(124, 58, 237, 0.1), transparent);
+      pointer-events: none;
+      z-index: -1;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 3rem 1.5rem;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 3rem;
+    }
+
+    .logo {
+      font-size: 3rem;
+      margin-bottom: 1rem;
+      animation: float 3s ease-in-out infinite;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+
+    h1 {
+      font-size: 2.5rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, var(--text-primary) 0%, var(--accent-light) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 0.5rem;
+    }
+
+    .subtitle {
+      color: var(--text-secondary);
+      font-size: 1.1rem;
+      font-weight: 300;
+    }
+
+    .card {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 2rem;
+      margin-bottom: 2rem;
+      transition: all 0.3s ease;
+    }
+
+    .card:hover {
+      border-color: var(--accent);
+      box-shadow: 0 0 30px var(--accent-glow);
+    }
+
+    .card-title {
+      font-size: 1.25rem;
+      font-weight: 600;
+      margin-bottom: 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .card-title span {
+      font-size: 1.5rem;
+    }
+
+    .form-group {
+      margin-bottom: 1.5rem;
+    }
+
+    label {
+      display: block;
+      color: var(--text-secondary);
+      font-size: 0.9rem;
+      margin-bottom: 0.5rem;
+      font-weight: 400;
+    }
+
+    input, textarea, select {
+      width: 100%;
+      padding: 0.875rem 1rem;
+      background: var(--bg-tertiary);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text-primary);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.9rem;
+      transition: all 0.2s ease;
+    }
+
+    input:focus, textarea:focus, select:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-glow);
+    }
+
+    textarea {
+      min-height: 120px;
+      resize: vertical;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      padding: 0.875rem 2rem;
+      background: linear-gradient(135deg, var(--accent) 0%, #6d28d9 100%);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-family: 'Outfit', sans-serif;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      width: 100%;
+    }
+
+    .btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 30px var(--accent-glow);
+    }
+
+    .btn:active {
+      transform: translateY(0);
+    }
+
+    .btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .result {
+      background: var(--bg-tertiary);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.5rem;
+      margin-top: 1.5rem;
+      display: none;
+    }
+
+    .result.show {
+      display: block;
+      animation: slideIn 0.3s ease;
+    }
+
+    @keyframes slideIn {
+      from {
+        opacity: 0;
+        transform: translateY(-10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .result-header {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .result-status {
+      padding: 0.25rem 0.75rem;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    .result-status.success {
+      background: rgba(34, 197, 94, 0.2);
+      color: var(--success);
+    }
+
+    .result-status.error {
+      background: rgba(239, 68, 68, 0.2);
+      color: var(--error);
+    }
+
+    .result-body {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      white-space: pre-wrap;
+      word-break: break-all;
+      max-height: 400px;
+      overflow-y: auto;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 2rem;
+    }
+
+    .tab {
+      padding: 0.75rem 1.5rem;
+      background: var(--bg-tertiary);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text-secondary);
+      font-family: 'Outfit', sans-serif;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .tab:hover {
+      border-color: var(--accent);
+    }
+
+    .tab.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: white;
+    }
+
+    .tab-content {
+      display: none;
+    }
+
+    .tab-content.active {
+      display: block;
+    }
+
+    .info-box {
+      background: rgba(124, 58, 237, 0.1);
+      border: 1px solid rgba(124, 58, 237, 0.3);
+      border-radius: 8px;
+      padding: 1rem;
+      margin-top: 2rem;
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+    }
+
+    .info-box code {
+      background: var(--bg-tertiary);
+      padding: 0.2rem 0.5rem;
+      border-radius: 4px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.85rem;
+      color: var(--accent-light);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+    }
+
+    @media (max-width: 600px) {
+      .grid-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .spinner {
+      width: 20px;
+      height: 20px;
+      border: 2px solid transparent;
+      border-top-color: currentColor;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="logo">🔗</div>
+      <h1>URL Preview Service</h1>
+      <p class="subtitle">Fetch and preview any URL content</p>
+    </header>
+
+    <div class="tabs">
+      <button class="tab active" data-tab="redirect">URL Shortener</button>
+      <button class="tab" data-tab="advanced">API Proxy</button>
+    </div>
+
+    <!-- Open Redirect Tab -->
+    <div id="redirect" class="tab-content active">
+      <div class="card">
+        <h2 class="card-title"><span>🔗</span> URL Shortener / Redirect</h2>
+        <p style="color: var(--text-muted); margin-bottom: 1.5rem; font-size: 0.9rem;">
+          Create short redirect links. Only trusted domains are allowed for security.
+        </p>
+        <form id="redirectForm">
+          <div class="form-group">
+            <label for="redirectUrl">Destination URL</label>
+            <input 
+              type="text" 
+              id="redirectUrl" 
+              name="url" 
+              placeholder="https://example.com/"
+              autocomplete="off"
+            >
+          </div>
+          <button type="submit" class="btn" id="redirectBtn">
+            <span>Generate Redirect Link</span>
+          </button>
+        </form>
+        <div id="redirectResult" class="result"></div>
+      </div>
+      
+    </div>
+
+    <!-- Advanced Fetch Tab -->
+    <div id="advanced" class="tab-content">
+      <div class="card">
+        <h2 class="card-title"><span>⚡</span> API Proxy</h2>
+        <p style="color: var(--text-muted); margin-bottom: 1.5rem; font-size: 0.9rem;">
+          Proxy requests to whitelisted API endpoints. Useful for CORS bypass.
+        </p>
+        <form id="fetchForm">
+          <div class="form-group">
+            <label for="fetchUrl">API URL (whitelisted domains only)</label>
+            <input 
+              type="text" 
+              id="fetchUrl" 
+              name="url" 
+              placeholder="http://example.com"
+              autocomplete="off"
+            >
+          </div>
+          <div class="grid-2">
+            <div class="form-group">
+              <label for="fetchMethod">Method</label>
+              <select id="fetchMethod" name="method">
+                <option value="GET">GET</option>
+                <option value="POST">POST</option>
+                <option value="PUT">PUT</option>
+                <option value="PATCH">PATCH</option>
+                <option value="DELETE">DELETE</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="contentType">Content-Type</label>
+              <select id="contentType" name="contentType">
+                <option value="application/json">application/json</option>
+                <option value="application/x-www-form-urlencoded">application/x-www-form-urlencoded</option>
+                <option value="text/plain">text/plain</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="fetchBody">Request Body (JSON)</label>
+            <textarea 
+              id="fetchBody" 
+              name="body" 
+              placeholder='{"key": "value"}'
+            ></textarea>
+          </div>
+          <button type="submit" class="btn" id="fetchBtn">
+            <span>Send Request</span>
+          </button>
+        </form>
+        <div id="fetchResult" class="result"></div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    // Tab switching
+    document.querySelectorAll('.tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+        document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+        tab.classList.add('active');
+        document.getElementById(tab.dataset.tab).classList.add('active');
+      });
+    });
+
+    function showResult(elementId, data, isError = false) {
+      const resultDiv = document.getElementById(elementId);
+      resultDiv.classList.add('show');
+      
+      let content = '';
+      if (isError) {
+        content = `
+          <div class="result-header">
+            <span class="result-status error">Error</span>
+          </div>
+          <div class="result-body">${escapeHtml(JSON.stringify(data, null, 2))}</div>
+        `;
+      } else {
+        content = `
+          <div class="result-header">
+            <span class="result-status success">Status: ${data.status || 'OK'}</span>
+            ${data.contentType ? `<span style="color: var(--text-muted); font-size: 0.8rem;">${data.contentType}</span>` : ''}
+          </div>
+          <div class="result-body">${escapeHtml(data.preview || data.body || JSON.stringify(data, null, 2))}</div>
+        `;
+      }
+      resultDiv.innerHTML = content;
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    function setLoading(btn, loading) {
+      if (loading) {
+        btn.disabled = true;
+        btn.innerHTML = '<div class="spinner"></div><span>Loading...</span>';
+      } else {
+        btn.disabled = false;
+        btn.innerHTML = btn.dataset.text || '<span>Submit</span>';
+      }
+    }
+
+    // Redirect Form
+    document.getElementById('redirectForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('redirectBtn');
+      btn.dataset.text = btn.innerHTML;
+      
+      const url = document.getElementById('redirectUrl').value;
+      if (!url) {
+        showResult('redirectResult', { error: 'Please enter a URL' }, true);
+        return;
+      }
+
+      const redirectLink = `${window.location.origin}/api/redirect?url=${encodeURIComponent(url)}`;
+      
+      const resultDiv = document.getElementById('redirectResult');
+      resultDiv.classList.add('show');
+      resultDiv.innerHTML = `
+        <div class="result-header">
+          <span class="result-status success">Link Generated</span>
+        </div>
+        <div class="result-body">
+          <p style="margin-bottom: 0.5rem; color: var(--text-muted);">Your redirect link:</p>
+          <a href="${redirectLink}" target="_blank" style="color: var(--accent-light); word-break: break-all;">${redirectLink}</a>
+        </div>
+      `;
+    });
+
+    // Advanced Fetch Form
+    document.getElementById('fetchForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('fetchBtn');
+      btn.dataset.text = btn.innerHTML;
+      setLoading(btn, true);
+
+      try {
+        const url = document.getElementById('fetchUrl').value;
+        const method = document.getElementById('fetchMethod').value;
+        const contentType = document.getElementById('contentType').value;
+        const bodyText = document.getElementById('fetchBody').value;
+
+        let body = null;
+        if (bodyText && ['POST', 'PUT', 'PATCH'].includes(method)) {
+          try {
+            body = JSON.parse(bodyText);
+          } catch {
+            body = bodyText;
+          }
+        }
+
+        const response = await fetch('/api/fetch', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            url,
+            method,
+            body,
+            headers: { 'Content-Type': contentType }
+          })
+        });
+        const data = await response.json();
+        showResult('fetchResult', data, !response.ok);
+      } catch (error) {
+        showResult('fetchResult', { error: error.message }, true);
+      } finally {
+        setLoading(btn, false);
+      }
+    });
+  </script>
+</body>
+</html>
+
