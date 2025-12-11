@@ -1,0 +1,26 @@
+services:
+  icmp-pwn-challenge:
+    build: .
+    container_name: pwn2-icmp-advanced
+    cap_add:
+      - NET_RAW
+      - NET_ADMIN
+      - SYS_PTRACE
+    security_opt:
+      - seccomp:unconfined
+    sysctls:
+      - net.ipv4.icmp_echo_ignore_all=1
+    restart: unless-stopped
+    networks:
+      - ctf_network
+
+networks:
+  ctf_network:
+    driver: macvlan
+    driver_opts:
+      parent: ens37
+    ipam:
+      config:
+        - subnet: 10.3.132.0/24
+          gateway: 10.3.132.1
+          ip_range: 10.3.132.96/28

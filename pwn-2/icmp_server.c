@@ -21,6 +21,31 @@ struct thread_args {
 
 char flag_buffer[256];
 
+// gadgets for ROP
+
+void __attribute__((naked)) gadgets() {
+    __asm__ volatile (
+        ".intel_syntax noprefix\n"
+        "pop rdi\n"          // pop rdi; ret gadget
+        "ret\n"
+        "pop rsi\n"          // pop rsi; ret gadget (bonus)
+        "ret\n"
+        "pop rdx\n"          // pop rdx; ret gadget (bonus)
+        "ret\n"
+        "pop rcx\n"          // pop rcx; ret gadget (bonus)
+        "ret\n"
+        "pop r8\n"          // pop r8; ret gadget (bonus)
+        "ret\n"
+        "pop r9\n"          // pop r9; ret gadget (bonus)
+        "ret\n"
+        "pop r10\n"          // pop r10; ret gadget (bonus)
+        "ret\n"
+        "pop rsp\n"          // pop rsp; ret gadget (bonus)
+        "ret\n"
+        ".att_syntax prefix\n"
+    );
+}
+
 unsigned short calc_checksum(void *b, int len) {
     unsigned short *buf = b;
     unsigned int sum = 0;

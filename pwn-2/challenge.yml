@@ -8,7 +8,6 @@ type: "standard"
 flags:
   - "NUMCTF{1cmp_st4ck_0v3rfl0w_r0p_m4st3r_2024}"
 files:
-  - "icmp_server.c"
-  - "chall"
+  - "pwn-2_chall.zip"
 state: "visible"
 connection_info: "netconf.num.edu.mn"

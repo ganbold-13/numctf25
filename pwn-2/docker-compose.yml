@@ -12,8 +12,7 @@ services:
       - net.ipv4.icmp_echo_ignore_all=1
     restart: unless-stopped
     networks:
-      ctf_network:
-        ipv4_address: 192.168.1.102
+      - ctf_network
 
 networks:
   ctf_network:
@@ -22,6 +21,6 @@ networks:
       parent: ens37
     ipam:
       config:
-        - subnet: 192.168.1.0/24
-          gateway: 192.168.1.1
-          ip_range: 192.168.1.96/28
+        - subnet: 10.3.132.0/24
+          gateway: 10.3.132.1
+          ip_range: 10.3.132.96/28

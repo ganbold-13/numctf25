@@ -8,7 +8,6 @@ type: "standard"
 flags:
   - "NUMCTF{r4c3_c4n4ry_r0p_m4st3r_2025}"
 files:
-  - "./bin/chall"
-  - "main.py"
+  - "pwn-3_chall.zip"
 state: "visible"
 connection_info: "http://netconf.num.edu.mn:13378"

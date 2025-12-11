@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simple Notes</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📝 Simple Notes</h1>
+        </header>
+
+        <div class="operations">
+            <button class="op-btn" data-op="write">✏️ Write</button>
+            <button class="op-btn" data-op="format">🎨 Format</button>
+        </div>
+
+        <div class="main-layout">
+            <div class="output">
+                <h3>Output:</h3>
+                <div id="output-area">Ready to work...</div>
+            </div>
+
+            <div class="editor">
+                <textarea id="text-input" placeholder="Enter your note here..."></textarea>
+                <button id="submit-btn">Execute</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

@@ -9,8 +9,7 @@ services:
       - net.ipv4.icmp_echo_ignore_all=1
     restart: unless-stopped
     networks:
-      ctf_network:
-        ipv4_address: 10.3.130.101
+      - ctf_network
 
 networks:
   ctf_network:
@@ -19,5 +18,5 @@ networks:
       parent: ens37
     ipam:
       config:
-        - subnet: 10.3.130.0/23
-          gateway: 10.3.130.1
+        - subnet: 10.3.132.0/23
+          gateway: 10.3.132.1

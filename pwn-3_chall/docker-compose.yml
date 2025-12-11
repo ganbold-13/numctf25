@@ -1,0 +1,22 @@
+version: '3.8'
+
+services:
+  notes-app:
+    privileged: true
+    build: .
+    ports:
+      - "80:80"
+    volumes:
+      # Mount the data.txt file to persist data
+      - ./bin/data.txt:/app/bin/data.txt
+      # Mount frontend files for development (optional)
+      - ./frontend:/app/frontend
+    environment:
+      - PYTHONUNBUFFERED=1
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost/read"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
