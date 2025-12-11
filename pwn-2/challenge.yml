@@ -1,0 +1,14 @@
+name: "Insecure Control Message Protocol"
+author: "773"
+category: "pwn"
+description: |
+  An ICMP echo server is running.
+value: 1000
+type: "standard"
+flags:
+  - "NUMCTF{1cmp_st4ck_0v3rfl0w_r0p_m4st3r_2024}"
+files:
+  - "icmp_server.c"
+  - "chall"
+state: "visible"
+connection_info: "netconf.num.edu.mn"

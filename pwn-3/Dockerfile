@@ -36,7 +36,7 @@ RUN chmod +x ./bin/chall
 # Create data.txt if it doesn't exist
 RUN echo "The RACE began when the BABY CANARY sang — but only those who understood the OVERFLOW in its song could decipher the true FORMAT of the end." > ./bin/data.txt
 RUN head -c 8 /dev/urandom > ./bin/canary.txt
-RUN echo "emp{fakeflag}" > /flag.txt
+RUN echo "NUMCTF{r4c3_c4n4ry_r0p_m4st3r_2025}" > /flag.txt
 # RUN echo 0 > /proc/sys/kernel/randomize_va_space # Disable ASLR
 
 # Configure nginx

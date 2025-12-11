@@ -1,18 +1,13 @@
 import asyncio
-import base64 # <-- Import base64
-import binascii # <-- To catch decoding errors
+import base64
+import binascii
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
-# Import CORS middleware to allow the frontend to call the API
 from fastapi.middleware.cors import CORSMiddleware
 
-# Initialize the FastAPI application
 app = FastAPI()
 
-# --- CORS Configuration ---
-# This allows your HTML/JS frontend (running on a different "origin")
-# to make requests to your Python backend.
 origins = [
     "http://localhost",
     "http://127.0.0.1",
@@ -30,8 +25,6 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# --- Updated Pydantic Model ---
-# Expects a base64 encoded string
 class CommandInput(BaseModel):
     input_data_b64: str
 
@@ -51,7 +44,6 @@ async def execute_local_binary(command: str, input_data) -> tuple[str, str, int]
         process.returncode
     )
 
-# --- Updated API Route for Binary 4 ---
 @app.post("/write")
 async def run_write(payload: CommandInput):
     """
@@ -61,15 +53,12 @@ async def run_write(payload: CommandInput):
     print(f"Received base64 payload: {payload.input_data_b64}")
 
     try:
-        # Decode the base64 string into raw bytes
         decoded_input = base64.b64decode(payload.input_data_b64)
     except (binascii.Error, UnicodeDecodeError) as e:
-        # Handle cases where the input is not valid base64 or not valid UTF-8
         raise HTTPException(
             status_code=400, # Bad Request
             detail=f"Invalid base64 or UTF-8 data provided. Error: {e}"
         )
-    # Write bytes to data file (synchronous IO is fine inside async route)
     try:
         with open('./bin/data.txt', 'wb') as f:
             f.write(decoded_input)

@@ -1,0 +1,11 @@
+name: "Insecure Control Message Protocol warmup"
+author: "773"
+category: "pwn"
+description: |
+  Prove me you can hop 114 times to get the flag.
+value: 500
+type: "standard"
+flags:
+  - "NUMCTF{1cmp_ttl_tr1ck_m4st3r_2025}"
+state: "visible"
+connection_info: "netconf.num.edu.mn"

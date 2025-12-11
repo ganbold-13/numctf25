@@ -1,0 +1,13 @@
+name: "URL Preview Service"
+author: "773"
+category: "pwn"
+description: |
+  Сервер талын хуурамч хүсэлт хоёр урвал хоёр бүрхүүл.
+value: 1000
+type: "standard"
+flags:
+  - "NUMCTF{SSRF_R3aCT2Sh3ll_m4st3r_2025}"
+files:
+  - "docker-compose.yml"
+state: "visible"
+connection_info: "http://netconf.num.edu.mn:18080"

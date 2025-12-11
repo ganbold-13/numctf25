@@ -10,7 +10,7 @@ services:
     restart: unless-stopped
     networks:
       ctf_network:
-        ipv4_address: 192.168.1.101
+        ipv4_address: 10.3.130.101
 
 networks:
   ctf_network:
@@ -19,6 +19,5 @@ networks:
       parent: ens37
     ipam:
       config:
-        - subnet: 192.168.1.0/24
-          gateway: 192.168.1.1
-          ip_range: 192.168.1.96/28
+        - subnet: 10.3.130.0/23
+          gateway: 10.3.130.1

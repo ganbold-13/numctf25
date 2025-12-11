@@ -1,0 +1,14 @@
+name: "Race of the baby Canaries"
+author: "773"
+category: "pwn"
+description: |
+  The RACE began when the BABY CANARY sang — but only those who understood the OVERFLOW in its song could decipher the true FORMAT of the end.
+value: 1000
+type: "standard"
+flags:
+  - "NUMCTF{r4c3_c4n4ry_r0p_m4st3r_2025}"
+files:
+  - "./bin/chall"
+  - "main.py"
+state: "visible"
+connection_info: "http://netconf.num.edu.mn:13378"
